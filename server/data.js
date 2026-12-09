@@ -30,6 +30,7 @@ const categories = [
   { id: 'hotdog', name: 'Hot Dog', icon: '🌭' },
   { id: 'sushi', name: 'Sushi', icon: '🍣' },
   { id: 'salad', name: 'Salad', icon: '🥗' },
+  { id: 'noodles', name: 'Noodles', icon: '🍜' },
 ];
 
 const restaurants = [
@@ -71,20 +72,20 @@ const restaurants = [
     id: 'r4', name: 'Uttora Coffee House', emoji: '🍣', color: '#D8F0E0',
     cuisines: ['Sushi', 'Noodles', 'Rice'], rating: 4.8, freeDelivery: true, deliveryMinutes: 35,
     description: 'Japanese kitchen: rolls, poke and wok noodles.',
-    categories: ['sushi', 'salad'],
+    categories: ['sushi', 'noodles'],
     dishes: [
       { id: 'd11', name: 'Salmon Roll Set', category: 'sushi', price: 55, rating: 4.9, emoji: '🍣', description: 'Set of 8 rolls with salmon and avocado.', ingredients: ings('rice', 'fish', 'avocado', 'egg') },
-      { id: 'd12', name: 'Shrimp Wok Noodles', category: 'sushi', price: 42, rating: 4.5, emoji: '🍜', description: 'Wok noodles with shrimp, vegetables and garlic.', ingredients: ings('noodles', 'shrimp', 'garlic', 'pepper', 'onion') },
+      { id: 'd12', name: 'Shrimp Wok Noodles', category: 'noodles', price: 42, rating: 4.5, emoji: '🍜', description: 'Wok noodles with shrimp, vegetables and garlic.', ingredients: ings('noodles', 'shrimp', 'garlic', 'pepper', 'onion') },
     ],
   },
   {
     id: 'r5', name: 'Chicken King', emoji: '🍗', color: '#E4DAFF',
     cuisines: ['Chicken', 'Fries'], rating: 4.2, freeDelivery: false, deliveryMinutes: 18,
     description: 'Crispy chicken and golden fries.',
-    categories: ['burger', 'hotdog'],
+    categories: ['burger', 'chicken'],
     dishes: [
       { id: 'd13', name: 'Crispy Chicken Burger', category: 'burger', price: 34, rating: 4.4, emoji: '🍔', description: 'Crispy chicken fillet, lettuce and cheese sauce.', ingredients: ings('bread', 'chicken', 'cheese', 'lettuce') },
-      { id: 'd14', name: 'Chicken Wings Box', category: 'hotdog', price: 30, rating: 4.3, emoji: '🍗', description: 'Wings in spicy marinade with fries.', ingredients: ings('chicken', 'pepper', 'potato', 'garlic') },
+      { id: 'd14', name: 'Chicken Wings Box', category: 'chicken', price: 30, rating: 4.3, emoji: '🍗', description: 'Wings in spicy marinade with fries.', ingredients: ings('chicken', 'pepper', 'potato', 'garlic') },
     ],
   },
 ];

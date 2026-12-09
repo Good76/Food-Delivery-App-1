@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/types";
 import { Empty, EmojiBadge, ScreenHeader } from "../../components/ui";
-import { useCart } from "../../context/CartContext";
+import { DEMO_DELIVERY_MS, useCart } from "../../context/CartContext";
 import { colors, radius, shadow } from "../../theme";
 
 const STEPS = [
@@ -16,25 +16,19 @@ const STEPS = [
 ];
 
 /** Симуляция трекинга: курьер едет от ресторана к вам (без нативных карт, чтобы работало в Expo Go без ключей). */
-export default function TrackOrderScreen({ navigation }: NativeStackScreenProps<RootStackParamList, "TrackOrder">) {
+export default function TrackOrderScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, "TrackOrder">) {
   const insets = useSafeAreaInsets();
-  const { orders, setOrderStatus } = useCart();
-  const order = orders.find((o) => o.status === "ongoing") ?? orders[0];
-  const [p, setP] = useState(order?.status === "completed" ? 1 : 0);
-  const done = useRef(false);
+  const { orders } = useCart();
+  const order = orders.find((item) => item.id === route.params.orderId);
+  const [now, setNow] = useState(Date.now);
+  const placedAt = order?.placedAt;
 
   useEffect(() => {
-    if (!order || order.status !== "ongoing") return;
-    const t = setInterval(() => setP((v) => Math.min(1, v + 0.04)), 1000);
-    return () => clearInterval(t);
-  }, [order?.id, order?.status]);
-
-  useEffect(() => {
-    if (order && p >= 1 && !done.current) {
-      done.current = true;
-      setOrderStatus(order.id, "completed");
-    }
-  }, [p, order, setOrderStatus]);
+    if (order?.status !== "ongoing") return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [order?.status, placedAt]);
 
   if (!order) {
     return (
@@ -45,10 +39,11 @@ export default function TrackOrderScreen({ navigation }: NativeStackScreenProps<
     );
   }
 
+  const p = order.status === "completed" ? 1 : Math.max(0, Math.min(1, (now - order.placedAt) / DEMO_DELIVERY_MS));
   const step = [...STEPS].reverse().find((x) => p >= x.at)!;
   const left = 14 + 62 * p;
   const top = 18 + 56 * p;
-  const mins = Math.max(0, Math.round(20 * (1 - p)));
+  const seconds = Math.ceil(DEMO_DELIVERY_MS * (1 - p) / 1000);
 
   return (
     <View style={{ flex: 1, backgroundColor: "#E8F3E3" }}>
@@ -77,8 +72,8 @@ export default function TrackOrderScreen({ navigation }: NativeStackScreenProps<
         </View>
         <View style={s.bar}><View style={[s.fill, { width: `${p * 100}%` }]} /></View>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          <Text style={s.step}>{step.label}</Text>
-          <Text style={s.sub}>{p >= 1 ? "Enjoy your meal!" : `~${mins} min`}</Text>
+          <Text style={s.step}>{order.status === "canceled" ? "Order canceled" : step.label}</Text>
+          <Text style={s.sub}>{order.status === "canceled" ? "" : p >= 1 ? "Enjoy your meal!" : `~${seconds} sec (demo)`}</Text>
         </View>
       </View>
     </View>

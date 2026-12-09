@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { showAlert } from "../../components/feedback";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabScreenProps } from "../../navigation/types";
 import { Button, Empty, EmojiBadge } from "../../components/ui";
@@ -18,7 +19,7 @@ export default function OrdersScreen({ navigation }: TabScreenProps<"Orders">) {
     navigation.navigate("Cart");
   };
   const cancel = (o: Order) =>
-    Alert.alert("Cancel order?", `${o.id} from ${o.restaurantName} will be canceled.`, [
+    showAlert("Cancel order?", `${o.id} from ${o.restaurantName} will be canceled.`, [
       { text: "Keep order", style: "cancel" },
       { text: "Cancel order", style: "destructive", onPress: () => setOrderStatus(o.id, "canceled") },
     ]);
@@ -58,7 +59,7 @@ export default function OrdersScreen({ navigation }: TabScreenProps<"Orders">) {
               <View style={{ flexDirection: "row", gap: 12, marginTop: 14 }}>
                 {o.status === "ongoing" ? (
                   <>
-                    <Button small title="TRACK ORDER" style={{ flex: 1 }} onPress={() => navigation.navigate("TrackOrder")} />
+                    <Button small title="TRACK ORDER" style={{ flex: 1 }} onPress={() => navigation.navigate("TrackOrder", { orderId: o.id })} />
                     <Button small variant="danger" title="CANCEL" style={{ flex: 1 }} onPress={() => cancel(o)} />
                   </>
                 ) : (

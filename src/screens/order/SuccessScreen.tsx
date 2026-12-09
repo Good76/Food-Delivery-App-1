@@ -11,11 +11,11 @@ export default function SuccessScreen({ navigation, route }: NativeStackScreenPr
   return (
     <View style={{ flex: 1, backgroundColor: "#FFF8F2", alignItems: "center", justifyContent: "center", padding: 28, paddingBottom: insets.bottom + 24 }}>
       <Text style={{ fontSize: 110 }}>🎉</Text>
-      <Text style={{ fontSize: 28, fontWeight: "800", color: colors.dark, marginTop: 20 }}>Congratulations!</Text>
+      <Text style={{ fontSize: 28, fontWeight: "800", color: colors.dark, marginTop: 20 }}>Demo order confirmed</Text>
       <Text style={{ fontSize: 15, color: colors.muted, textAlign: "center", marginTop: 8, lineHeight: 22 }}>
-        Order {route.params.orderId} is paid.{"\n"}You successfully made a payment, enjoy our service!
+        Follow demo order {route.params.orderId} in the tracker.
       </Text>
-      <Button title="TRACK ORDER" onPress={() => navigation.navigate("TrackOrder")} style={{ alignSelf: "stretch", marginTop: 40 }} />
+      <Button title="TRACK ORDER" onPress={() => navigation.navigate("TrackOrder", { orderId: route.params.orderId })} style={{ alignSelf: "stretch", marginTop: 40 }} />
       <Pressable onPress={() => navigation.reset({ index: 0, routes: [{ name: "Main" }] })} style={{ padding: 16 }}>
         <Text style={{ color: colors.muted }}>Back to home</Text>
       </Pressable>

@@ -6,6 +6,7 @@ import { RootStackParamList } from "../../navigation/types";
 import { api } from "../../api/client";
 import { useFetch } from "../../api/useFetch";
 import { DishCard } from "../../components/Cards";
+import { RestaurantPhoto } from "../../components/FoodPhoto";
 import { Chip, Empty, ErrorView, Loading, Rating, RoundIcon, ScreenHeader } from "../../components/ui";
 import { useCart } from "../../context/CartContext";
 import { colors, radius } from "../../theme";
@@ -13,7 +14,7 @@ import { colors, radius } from "../../theme";
 export default function RestaurantScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, "RestaurantView">) {
   const insets = useSafeAreaInsets();
   const { items } = useCart();
-  const { data: r, error, loading, reload } = useFetch(() => api.restaurant(route.params.id), [route.params.id]);
+  const { data: r, error, loading, reload } = useFetch((signal) => api.restaurant(route.params.id, signal), [route.params.id]);
   const [cat, setCat] = useState("all");
 
   const cats = useMemo(() => (r ? ["all", ...Array.from(new Set(r.dishes.map((d) => d.category)))] : []), [r]);
@@ -38,7 +39,7 @@ export default function RestaurantScreen({ navigation, route }: NativeStackScree
           ListEmptyComponent={<Empty emoji="🍽️" title="No dishes in this category" />}
           ListHeaderComponent={
             <View style={{ paddingHorizontal: 7 }}>
-              <View style={[s.banner, { backgroundColor: r.color }]}><Text style={{ fontSize: 90 }}>{r.emoji}</Text></View>
+              <View style={[s.banner, { backgroundColor: r.color }]}><RestaurantPhoto restaurant={r} /></View>
               <Text style={s.name}>{r.name}</Text>
               <View style={{ marginVertical: 8 }}><Rating value={r.rating} free={r.source === "osm" || r.source === "mealdb" ? undefined : r.freeDelivery} minutes={r.deliveryMinutes} /></View>
               <Text style={s.desc}>{r.description}</Text>
@@ -70,7 +71,7 @@ export default function RestaurantScreen({ navigation, route }: NativeStackScree
 }
 
 const s = StyleSheet.create({
-  banner: { height: 170, borderRadius: radius.lg, alignItems: "center", justifyContent: "center", marginTop: 4 },
+  banner: { height: 170, overflow: "hidden", borderRadius: radius.lg, alignItems: "center", justifyContent: "center", marginTop: 4 },
   name: { fontSize: 22, fontWeight: "700", color: colors.dark, marginTop: 16 },
   desc: { fontSize: 14, color: colors.muted, lineHeight: 21 },
   count: { fontSize: 18, fontWeight: "600", color: colors.dark, marginBottom: 6 },

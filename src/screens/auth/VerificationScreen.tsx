@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { showAlert } from "../../components/feedback";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/types";
 import AuthLayout from "../../components/AuthLayout";
@@ -14,11 +15,11 @@ export default function VerificationScreen({ navigation, route }: NativeStackScr
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const verify = () => {
-    if (code.length < 4) return Alert.alert("Enter the code", "Type the 4-digit code we sent to your email.");
+    if (code.length < 4) return showAlert("Enter the code", "Enter any four digits for this demo.");
     if (next === "signup") {
       signIn(email, name);
     } else {
-      Alert.alert("Verified", "You can now sign in again.");
+      showAlert("Demo verified", "You can return to demo sign-in.");
       navigation.popTo("Login");
     }
   };
@@ -26,12 +27,11 @@ export default function VerificationScreen({ navigation, route }: NativeStackScr
   return (
     <AuthLayout
       title="Verification"
-      subtitle={<>We have sent a code to your email{"\n"}<Text style={{ fontWeight: "700", color: colors.white }}>{email}</Text></>}
+      subtitle={<>Demo verification for <Text style={{ fontWeight: "700", color: colors.white }}>{email}</Text>. Use any four digits.</>}
       onBack={() => navigation.goBack()}
     >
       <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 10 }}>
         <Text style={s.label}>CODE</Text>
-        <Text style={{ color: colors.primary, fontSize: 12 }}>Resend in 50 sec</Text>
       </View>
       <Pressable onPress={() => input.current?.focus()} style={s.boxes}>
         {[0, 1, 2, 3].map((k) => (
@@ -50,9 +50,6 @@ export default function VerificationScreen({ navigation, route }: NativeStackScr
         style={{ position: "absolute", opacity: 0, height: 1, width: 1 }}
       />
       <Button title="VERIFY" onPress={verify} style={{ marginTop: 24 }} />
-      <Text style={{ textAlign: "center", color: colors.muted, marginTop: 16, fontSize: 12 }}>
-        Demo: any 4 digits work.
-      </Text>
     </AuthLayout>
   );
 }

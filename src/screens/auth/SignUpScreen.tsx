@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert } from "react-native";
+import { showAlert } from "../../components/feedback";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/types";
 import AuthLayout from "../../components/AuthLayout";
@@ -13,9 +13,9 @@ export default function SignUpScreen({ navigation }: NativeStackScreenProps<Root
 
   const submit = () => {
     if (!name.trim() || !email.includes("@") || pass.length < 4) {
-      Alert.alert("Check your data", "Fill in your name, a valid email and a password (4+ characters).");
+      showAlert("Check your data", "Fill in your name, a valid email and a password (4+ characters).");
     } else if (pass !== pass2) {
-      Alert.alert("Passwords do not match", "Re-type your password in both fields.");
+      showAlert("Passwords do not match", "Re-type your password in both fields.");
     } else {
       navigation.navigate("Verification", { email: email.trim(), name: name.trim(), next: "signup" });
     }

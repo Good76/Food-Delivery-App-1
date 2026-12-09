@@ -15,6 +15,7 @@ export interface Dish {
   sourceId?: string | null;
   restaurantId?: string;
   restaurantName?: string;
+  deliveryFee?: number;
 }
 
 export interface RestaurantSummary {
@@ -54,4 +55,5 @@ export interface Order {
   total: number;
   status: "ongoing" | "completed" | "canceled";
   date: string;
+  placedAt: number;
 }

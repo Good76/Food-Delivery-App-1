@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { showAlert } from "../../components/feedback";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/types";
@@ -18,7 +19,7 @@ export default function AddAddressScreen({ navigation }: NativeStackScreenProps<
   const [label, setLabel] = useState<Address["label"]>("HOME");
 
   const save = () => {
-    if (!street.trim()) return Alert.alert("Address is required", "Enter a street or address.");
+    if (!street.trim()) return showAlert("Address is required", "Enter a street or address.");
     addAddress({ label, text: [street.trim(), apt.trim() && `apt ${apt.trim()}`, post.trim()].filter(Boolean).join(", ") });
     navigation.goBack();
   };

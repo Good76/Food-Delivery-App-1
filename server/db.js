@@ -22,6 +22,25 @@ function putDish(d,rid) {
  db.prepare('DELETE FROM ingredients WHERE dish_id=?').run(d.id);
  d.ingredients.forEach((i,p)=>db.prepare('INSERT INTO ingredients VALUES(?,?,?,?,?)').run(d.id,p,i.name,i.icon||'🥄',i.measure||null));
 }
+function migrateDemoCategories() {
+ if (db.prepare('PRAGMA user_version').get().user_version >= 1) return;
+
+ const migrateDish = db.prepare(
+  "UPDATE dishes SET category=? WHERE id=? AND restaurant_id=? AND source='demo' AND category=?"
+ );
+ const removeCategory = db.prepare('DELETE FROM restaurant_categories WHERE restaurant_id=? AND category_id=?');
+ const addCategory = db.prepare('INSERT OR IGNORE INTO restaurant_categories VALUES(?,?)');
+ for (const [restaurantId, dishId, oldDishCategory, oldRestaurantCategory, newCategory] of [
+  ['r4', 'd12', 'sushi', 'salad', 'noodles'],
+  ['r5', 'd14', 'hotdog', 'hotdog', 'chicken'],
+ ]) {
+  if (migrateDish.run(newCategory, dishId, restaurantId, oldDishCategory).changes) {
+   removeCategory.run(restaurantId, oldRestaurantCategory);
+   addCategory.run(restaurantId, newCategory);
+  }
+ }
+ db.exec('PRAGMA user_version = 1');
+}
 function seed() {
  transaction(()=>{
  for(const c of [...categories,{id:'chicken',name:'Chicken',icon:'🍗'},{id:'pasta',name:'Pasta',icon:'🍝'},{id:'seafood',name:'Seafood',icon:'🐟'},{id:'other',name:'Other',icon:'🍽️'}]) putCategory(c);
@@ -29,12 +48,13 @@ function seed() {
   putRestaurant({...r,name:r.name+' (Demo)',description:'Fictional training restaurant. '+r.description});
   for(const d of r.dishes) putDish({...d,price:Math.round(d.price*100),description:'Demo dish. '+d.description},r.id);
  }
+ migrateDemoCategories();
  });
 }
 function getCategories(){return db.prepare('SELECT * FROM categories ORDER BY CASE WHEN id=\'all\' THEN 0 ELSE 1 END, name').all();}
-function mapDish(d){return {id:d.id,name:d.name,category:d.category,price:d.price,rating:d.rating,emoji:d.emoji,description:d.description,image:d.image,source:d.source,sourceId:d.source_id,restaurantId:d.restaurant_id,restaurantName:d.restaurant_name,ingredients:db.prepare('SELECT position AS id,name,icon,measure FROM ingredients WHERE dish_id=? ORDER BY position').all(d.id).map(i=>({...i,id:String(i.id)}))};}
-function getDishes(rid){ const sql='SELECT d.*,r.name AS restaurant_name FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id';return (rid?db.prepare(sql+' WHERE d.restaurant_id=? ORDER BY d.name').all(rid):db.prepare(sql+' ORDER BY d.name').all()).map(mapDish); }
-function getDish(id){const d=db.prepare('SELECT d.*,r.name AS restaurant_name FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id WHERE d.id=?').get(id);return d?mapDish(d):null;}
+function mapDish(d){return {id:d.id,name:d.name,category:d.category,price:d.price,rating:d.rating,emoji:d.emoji,description:d.description,image:d.image,source:d.source,sourceId:d.source_id,restaurantId:d.restaurant_id,restaurantName:d.restaurant_name,deliveryFee:d.restaurant_source === "demo" && !d.restaurant_free_delivery ? 500 : 0,ingredients:db.prepare('SELECT position AS id,name,icon,measure FROM ingredients WHERE dish_id=? ORDER BY position').all(d.id).map(i=>({...i,id:String(i.id)}))};}
+function getDishes(rid){ const sql='SELECT d.*,r.name AS restaurant_name,r.source AS restaurant_source,r.free_delivery AS restaurant_free_delivery FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id';return (rid?db.prepare(sql+' WHERE d.restaurant_id=? ORDER BY d.name').all(rid):db.prepare(sql+' ORDER BY d.name').all()).map(mapDish); }
+function getDish(id){const d=db.prepare('SELECT d.*,r.name AS restaurant_name,r.source AS restaurant_source,r.free_delivery AS restaurant_free_delivery FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id WHERE d.id=?').get(id);return d?mapDish(d):null;}
 function mapRestaurant(r){return {id:r.id,name:r.name,source:r.source,emoji:r.emoji,color:r.color,cuisines:JSON.parse(r.cuisines),rating:r.rating,freeDelivery:!!r.free_delivery,deliveryMinutes:r.delivery_minutes,description:r.description,address:r.address,latitude:r.latitude,longitude:r.longitude,phone:r.phone,openingHours:r.opening_hours,website:r.website,categories:db.prepare('SELECT category_id FROM restaurant_categories WHERE restaurant_id=?').all(r.id).map(c=>c.category_id),dishes:getDishes(r.id)};}
 function getRestaurants(){return db.prepare("SELECT * FROM restaurants ORDER BY CASE source WHEN 'osm' THEN 0 WHEN 'mealdb' THEN 1 ELSE 2 END,name").all().map(mapRestaurant);}
 function getRestaurant(id){const r=db.prepare('SELECT * FROM restaurants WHERE id=?').get(id);return r?mapRestaurant(r):null;}

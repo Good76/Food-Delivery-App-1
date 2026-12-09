@@ -13,9 +13,9 @@ export default function LocationScreen({ navigation }: NativeStackScreenProps<Ro
       <View style={{ width: 240, height: 240, borderRadius: 40, backgroundColor: "#FFF4D6", alignItems: "center", justifyContent: "center", marginBottom: 48 }}>
         <Text style={{ fontSize: 110 }}>📍</Text>
       </View>
-      <Button title="ACCESS LOCATION" onPress={() => navigation.replace("Main")} style={{ alignSelf: "stretch" }} />
+      <Button title="BROWSE DEMO MENU" onPress={() => navigation.replace("Main")} style={{ alignSelf: "stretch" }} />
       <Text style={{ color: colors.muted, fontSize: 11, textAlign: "center", marginTop: 20, letterSpacing: 0.3 }}>
-        FOOD WILL ACCESS YOUR LOCATION ONLY WHILE USING THE APP
+        Start with a demo delivery address in Almaty. You can change it from the home screen.
       </Text>
     </View>
   );

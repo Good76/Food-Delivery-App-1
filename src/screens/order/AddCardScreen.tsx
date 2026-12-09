@@ -1,49 +1,41 @@
-import React, { useState } from "react";
-import { Alert, ScrollView, View } from "react-native";
+import React from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/types";
-import { Button, Field, ScreenHeader } from "../../components/ui";
+import { Button, ScreenHeader } from "../../components/ui";
 import { useCart } from "../../context/CartContext";
-import { colors } from "../../theme";
+import { colors, radius } from "../../theme";
+
+const DEMO_CARD = { holder: "Demo User", last4: "4242", expiry: "12/99" };
 
 export default function AddCardScreen({ navigation }: NativeStackScreenProps<RootStackParamList, "AddCard">) {
   const insets = useSafeAreaInsets();
-  const { addCard } = useCart();
-  const [holder, setHolder] = useState("");
-  const [number, setNumber] = useState("");
-  const [expiry, setExpiry] = useState("");
-  const [cvc, setCvc] = useState("");
-
-  const fmtNumber = (t: string) => t.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
-  const fmtExpiry = (t: string) => {
-    const d = t.replace(/\D/g, "").slice(0, 4);
-    return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
-  };
-
-  const save = () => {
-    const digits = number.replace(/\s/g, "");
-    if (!holder.trim() || digits.length < 16 || expiry.length < 5 || cvc.length < 3) {
-      return Alert.alert("Check card details", "Fill in the holder name, 16-digit number, expiry date and CVC.");
-    }
-    addCard({ holder: holder.trim(), last4: digits.slice(-4), expiry });
-    navigation.goBack();
-  };
+  const { cards, addCard } = useCart();
+  const added = cards.length > 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.white, paddingTop: insets.top }}>
-      <ScreenHeader title="Add Card" onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
-        <Field label="CARD HOLDER NAME" placeholder="Demo User" autoCapitalize="words" value={holder} onChangeText={setHolder} />
-        <Field label="CARD NUMBER" placeholder="2134 0000 0000 0000" keyboardType="number-pad" value={number} onChangeText={(t) => setNumber(fmtNumber(t))} />
-        <View style={{ flexDirection: "row", gap: 14 }}>
-          <Field style={{ flex: 1 }} label="EXPIRE DATE" placeholder="mm/yy" keyboardType="number-pad" value={expiry} onChangeText={(t) => setExpiry(fmtExpiry(t))} />
-          <Field style={{ flex: 1 }} label="CVC" placeholder="•••" secure keyboardType="number-pad" maxLength={4} value={cvc} onChangeText={setCvc} />
+      <ScreenHeader title="Demo card" onBack={() => navigation.goBack()} />
+      <View style={{ padding: 20 }}>
+        <View style={styles.card}>
+          <Text style={styles.name}>Demo card •••• {DEMO_CARD.last4}</Text>
+          <Text style={styles.details}>Use this preset card to try the checkout flow.</Text>
         </View>
-      </ScrollView>
-      <View style={{ padding: 24, paddingBottom: insets.bottom + 16 }}>
-        <Button title="ADD & MAKE PAYMENT" onPress={save} />
+        <Button
+          title={added ? "DONE" : "USE DEMO CARD"}
+          onPress={() => {
+            if (!added) addCard(DEMO_CARD);
+            navigation.goBack();
+          }}
+        />
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  card: { padding: 20, marginBottom: 18, backgroundColor: colors.field, borderRadius: radius.lg },
+  name: { fontSize: 19, fontWeight: "700", color: colors.dark },
+  details: { fontSize: 14, marginTop: 6, color: colors.muted },
+});

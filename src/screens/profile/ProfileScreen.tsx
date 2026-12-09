@@ -1,5 +1,6 @@
 import React from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { showAlert } from "../../components/feedback";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabScreenProps } from "../../navigation/types";
@@ -48,7 +49,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<"Profile">)
             icon="log-out-outline"
             label="Log Out"
             danger
-            onPress={() => Alert.alert("Log out", "Do you want to log out?", [
+            onPress={() => showAlert("Log out", "Do you want to log out?", [
               { text: "Cancel", style: "cancel" },
               { text: "Log out", style: "destructive", onPress: signOut },
             ])}

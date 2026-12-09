@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Pressable, Text, View } from "react-native";
+import { showAlert } from "../../components/feedback";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/types";
 import AuthLayout from "../../components/AuthLayout";
@@ -13,25 +13,20 @@ export default function LoginScreen({ navigation }: NativeStackScreenProps<RootS
   const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(true);
 
   const submit = () => {
     if (!email.includes("@") || password.length < 4) {
-      Alert.alert("Check your data", "Enter a valid email and a password with at least 4 characters.");
+      showAlert("Check your data", "Enter a valid email and a password with at least 4 characters.");
       return;
     }
     signIn(email.trim());
   };
 
   return (
-    <AuthLayout title="Log In" subtitle="Please sign in to your existing account">
+    <AuthLayout title="Log In" subtitle="Try the demo with a sample email and password.">
       <Field label="EMAIL" placeholder="user@example.com" keyboardType="email-address" value={email} onChangeText={setEmail} />
       <Field label="PASSWORD" placeholder="• • • • • • • • •" secure value={password} onChangeText={setPassword} />
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-        <Pressable onPress={() => setRemember((r) => !r)} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Ionicons name={remember ? "checkbox" : "square-outline"} size={22} color={remember ? colors.primary : colors.muted} />
-          <Text style={{ color: colors.muted, fontSize: 13 }}>Remember me</Text>
-        </Pressable>
+      <View style={{ flexDirection: "row", justifyContent: "flex-end", marginBottom: 24 }}>
         <Pressable onPress={() => navigation.navigate("Forgot")}>
           <Text style={{ color: colors.primary, fontSize: 13 }}>Forgot Password</Text>
         </Pressable>

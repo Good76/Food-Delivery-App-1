@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,23 +8,24 @@ import { Button, ScreenHeader } from "../../components/ui";
 import { useCart } from "../../context/CartContext";
 import { colors, radius } from "../../theme";
 
-type Method = "Cash" | "Visa" | "Mastercard" | "PayPal";
-const METHODS: { id: Method; icon: string }[] = [
+const METHODS = [
   { id: "Cash", icon: "💵" },
-  { id: "Visa", icon: "💳" },
-  { id: "Mastercard", icon: "🟠" },
-  { id: "PayPal", icon: "🅿️" },
-];
+  { id: "Demo card", icon: "💳" },
+] as const;
+type Method = typeof METHODS[number]["id"];
 
 export default function PaymentScreen({ navigation }: NativeStackScreenProps<RootStackParamList, "Payment">) {
   const insets = useSafeAreaInsets();
-  const { subtotal, cards, placeOrder } = useCart();
+  const { items, total, cards, deliveryAddress, placeOrder } = useCart();
   const [method, setMethod] = useState<Method>("Cash");
   const needsCard = method !== "Cash";
-  const blocked = (needsCard && cards.length === 0) || subtotal === 0;
+  const blocked = (needsCard && cards.length === 0) || !items.length || !deliveryAddress.trim();
+  const submitting = useRef(false);
 
   const pay = () => {
+    if (blocked || submitting.current) return;
     const order = placeOrder();
+    if (order) submitting.current = true;
     if (order) navigation.reset({ index: 1, routes: [{ name: "Main" }, { name: "Success", params: { orderId: order.id } }] });
   };
 
@@ -32,7 +33,7 @@ export default function PaymentScreen({ navigation }: NativeStackScreenProps<Roo
     <View style={{ flex: 1, backgroundColor: colors.white, paddingTop: insets.top }}>
       <ScreenHeader title="Demo payment" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={{ padding: 20 }}>
-        <Text style={{ color: colors.muted, marginBottom: 14 }}>Simulation only. No money is charged and no order is sent to a real restaurant. Never enter real card details.</Text>
+        <Text style={{ color: colors.muted, marginBottom: 14 }}>Simulation only. Try checkout with cash or the built-in demo card. No charge is made.</Text>
         <View style={{ flexDirection: "row", gap: 10 }}>
           {METHODS.map((m) => (
             <Pressable key={m.id} onPress={() => setMethod(m.id)} style={[s.tile, method === m.id && s.tileOn]}>
@@ -51,7 +52,7 @@ export default function PaymentScreen({ navigation }: NativeStackScreenProps<Roo
           <View style={s.box}>
             <Text style={{ fontSize: 44 }}>💳</Text>
             <Text style={s.boxTitle}>No card added</Text>
-            <Text style={s.boxText}>You can add a card and save it for later.</Text>
+            <Text style={s.boxText}>Add the built-in test card to try card checkout.</Text>
           </View>
         ) : (
           cards.map((c, i) => (
@@ -62,15 +63,15 @@ export default function PaymentScreen({ navigation }: NativeStackScreenProps<Roo
           ))
         )}
 
-        {needsCard ? (
+        {needsCard && !cards.length ? (
           <Pressable onPress={() => navigation.navigate("AddCard")} style={s.add}>
-            <Text style={{ color: colors.primary, fontWeight: "700" }}>+ ADD NEW</Text>
+            <Text style={{ color: colors.primary, fontWeight: "700" }}>+ ADD DEMO CARD</Text>
           </Pressable>
         ) : null}
       </ScrollView>
 
       <View style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
-        <Text style={s.total}><Text style={{ fontSize: 13, color: colors.muted, fontWeight: "500" }}>TOTAL: </Text>{subtotal} ₸</Text>
+        <Text style={s.total}><Text style={{ fontSize: 13, color: colors.muted, fontWeight: "500" }}>TOTAL: </Text>{total} ₸</Text>
         <Button title="CONFIRM DEMO ORDER" onPress={pay} disabled={blocked} style={{ marginTop: 12 }} />
       </View>
     </View>

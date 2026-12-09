@@ -1,5 +1,6 @@
 import React from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { showAlert } from "../../components/feedback";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -27,10 +28,12 @@ export default function AddressesScreen({ navigation }: NativeStackScreenProps<R
               </View>
               <Pressable
                 hitSlop={10}
-                onPress={() => Alert.alert("Delete address?", a.text, [
+                accessibilityRole="button"
+                accessibilityLabel={`Delete ${a.label.toLowerCase()} address`}
+                onPress={(event) => { event.stopPropagation(); showAlert("Delete address?", a.text, [
                   { text: "Cancel", style: "cancel" },
                   { text: "Delete", style: "destructive", onPress: () => removeAddress(a.id) },
-                ])}
+                ]); }}
               >
                 <Ionicons name="trash-outline" size={20} color={colors.danger} />
               </Pressable>

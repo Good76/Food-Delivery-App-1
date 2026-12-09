@@ -13,7 +13,7 @@ export type RootStackParamList = {
   Payment: undefined;
   AddCard: undefined;
   Success: { orderId: string };
-  TrackOrder: undefined;
+  TrackOrder: { orderId: string };
   EditProfile: undefined;
   Addresses: undefined;
   AddAddress: undefined;

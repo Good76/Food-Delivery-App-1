@@ -9,7 +9,7 @@ import { DishCard, RestaurantCard } from "../../components/Cards";
 import { Button, Chip, Empty, ErrorView, Loading, RoundIcon, SectionHeader } from "../../components/ui";
 import { colors, radius } from "../../theme";
 
-const RECENT = ["Burger", "Pizza", "Sushi", "Salad"];
+const POPULAR = ["Burger", "Pizza", "Sushi", "Salad"];
 
 export default function SearchScreen({ navigation }: TabScreenProps<"Search">) {
   const insets = useSafeAreaInsets();
@@ -24,13 +24,13 @@ export default function SearchScreen({ navigation }: TabScreenProps<"Search">) {
     return () => clearTimeout(t);
   }, [text]);
 
-  const rests = useFetch(() => api.restaurants({ q }), [q]);
-  const dishes = useFetch(() => (q ? api.dishes(q) : Promise.resolve([])), [q]);
+  const rests = useFetch((signal) => api.restaurants({ q }, signal), [q]);
+  const dishes = useFetch((signal) => (q ? api.dishes(q, signal) : Promise.resolve([])), [q]);
 
   const filtered = useMemo(
     () =>
       (rests.data ?? []).filter(
-        (r) => (maxMin === null || r.deliveryMinutes <= maxMin) && r.rating >= minRating
+        (r) => (maxMin === null || (r.deliveryMinutes > 0 && r.deliveryMinutes <= maxMin)) && r.rating >= minRating
       ),
     [rests.data, maxMin, minRating]
   );
@@ -60,9 +60,9 @@ export default function SearchScreen({ navigation }: TabScreenProps<"Search">) {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
         {!q ? (
           <>
-            <SectionHeader title="Recent Keywords" />
+            <SectionHeader title="Popular Searches" />
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              {RECENT.map((k) => <Chip key={k} label={k} onPress={() => setText(k)} />)}
+              {POPULAR.map((k) => <Chip key={k} label={k} onPress={() => setText(k)} />)}
             </ScrollView>
           </>
         ) : null}
@@ -80,7 +80,9 @@ export default function SearchScreen({ navigation }: TabScreenProps<"Search">) {
           <View style={{ height: 180 }}><Empty emoji="🔍" title="Nothing found" text="Try another keyword or reset filters." /></View>
         )}
 
-        {q && dishes.data && dishes.data.length ? (
+        {q && dishes.loading ? <View style={{ height: 110 }}><Loading /></View> : null}
+        {q && dishes.error ? <View style={{ height: 210 }}><ErrorView message={dishes.error} onRetry={dishes.reload} /></View> : null}
+        {q && !!dishes.data?.length ? (
           <>
             <SectionHeader title="Dishes" />
             <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -7 }}>
