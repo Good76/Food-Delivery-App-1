@@ -37,7 +37,7 @@ npm start
 - [Overpass — до 5 ресторанов рядом с центром Алматы](https://ovp.dresel.systems/api-as/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A15%5D%3Bnwr%5B%22amenity%22%3D%22restaurant%22%5D%5B%22name%22%5D%28around%3A1000%2C43.2389%2C76.8897%29%3Bout+center+5%3B). Ответ JSON содержит массив `elements`.
 - [TheMealDB — поиск пиццы](https://www.themealdb.com/api/json/v1/1/search.php?s=pizza). Ответ JSON содержит массив `meals`.
 
-В `server/import.js` указаны базовые адреса. Overpass нужен параметр `data`, а TheMealDB — путь метода, например `search.php`. Для импорта используется региональный сервер Overpass для Азии. При необходимости его можно заменить переменной окружения `OVERPASS_URL`.
+Обе ссылки в `server/import.js` открываются напрямую. Ссылка Overpass в коде ищет заведения в радиусе 10 км, а пример выше ограничен пятью результатами. При необходимости сервер для импорта можно заменить переменной окружения `OVERPASS_URL`.
 
 ## Как всё связано
 
