@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Food Delivery",
+    "slug": "food-delivery-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": false },
+    "android": { "package": "com.fooddelivery.app" },
+    "web": { "bundler": "metro" }
+  }
+}
